@@ -119,7 +119,7 @@ impl HangulChar {
 
 impl HangulChar {
     pub fn sori_link(&mut self, other: &mut Self) -> Result<(), String> {
-        if self.jong != 0 && other.cho == 11 {
+        if self.jong != 0 && self.jong != 21 && other.cho == 11 {
             other.cho = jong_to_cho(self.jong)?;
             self.jong = 0;
         }
