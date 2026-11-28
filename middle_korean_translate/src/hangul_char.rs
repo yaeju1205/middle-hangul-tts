@@ -10,7 +10,7 @@ use crate::hangul_common::jong_to_cho;
 /// 한글을 저장하는 하나의 구조입니다
 ///
 /// rust 의 char 과는 다른 저장방식입니다
-#[derive(Clone, Copy)]
+#[derive(Debug, Clone, Copy)]
 pub struct HangulChar {
     pub cho: u32,
     pub jung: u32,
@@ -19,12 +19,10 @@ pub struct HangulChar {
 
 /// 한글의 유니코드중 '가' 의 유니코드 입니다
 /// 한글 유니코드중 가장 앞에 위치합니다
-/// 예외처리를 위해 사용합니다
 pub const HANGUL_BASE: u32 = 0xAC00;
 
 /// 한글의 유니코드중 '힣' 의 유니코드 입니다
-/// 한글 유니코드중 가장 앞에 위치합니다
-/// 예외처리를 위해 사용합니다
+/// 한글 유니코드중 가장 뒤에 위치합니다
 pub const HANGUL_END: u32 = 0xD7A3;
 
 /// 한글의 중성의 개수입니다
@@ -32,6 +30,38 @@ pub const HANGUL_JUNG_COUNT: u32 = 21;
 
 /// 한글의 종성의 개수입니다
 pub const HANGUL_JONG_COUNT: u32 = 28;
+
+/// 초성의 유니코드 중 'ㄱ'의 유니코드입니다
+/// 초성 유니코드 중 가장 앞에 위치합니다
+pub const HANGUL_CHOSEONG_BASE: u32 = 0x1100;
+
+/// 초성의 유니코드 중 초성 채움 문자(Filler)의 유니코드입니다
+/// 초성 유니코드 중 가장 뒤에 위치합니다
+pub const HANGUL_CHOSEONG_END: u32 = 0x115F;
+
+/// 중성의 유니코드 중 중성 채움 문자(Filler)의 유니코드입니다
+/// 중성 유니코드 중 가장 앞에 위치합니다
+pub const HANGUL_JUNGSEONG_BASE: u32 = 0x1160;
+
+/// 중성의 유니코드 중 'ㆍㅣ'의 유니코드입니다
+/// 중성 유니코드 중 가장 뒤에 위치합니다
+pub const HANGUL_JUNGSEONG_END: u32 = 0x11A7;
+
+/// 종성의 유니코드 중 'ㄱ'의 유니코드입니다.
+/// 종성 유니코드 중 가장 앞에 위치합니다
+pub const HANGUL_JONGSEONG_BASE: u32 = 0x11A8;
+
+/// 종성의 유니코드 중 'ᇿ'의 유니코드입니다
+/// 종성 유니코드 중 가장 뒤에 위치합니다
+pub const HANGUL_JONGSEONG_END: u32 = 0x11FF;
+
+/// 호환용 한글 자모의 유니코드 중 'ㄱ'의 유니코드입니다
+/// 할당된 호환용 한글 자모 유니코드 중 가장 앞에 위치합니다
+pub const HANGUL_COMPAT_JAMO_BASE: u32 = 0x3131;
+
+/// 호환용 한글 자모의 유니코드 중 'ㆎ'의 유니코드입니다
+/// 할당된 호환용 한글 자모 유니코드 중 가장 뒤에 위치합니다
+pub const HANGUL_COMPAT_JAMO_END: u32 = 0x318E;
 
 impl HangulChar {
     pub fn new(cho: u32, jung: u32, jong: u32) -> Self {
@@ -46,6 +76,40 @@ impl HangulChar {
         char::from_u32(code).unwrap_or_default()
     }
 
+    pub fn from_middle(cho: char, jung: char, jong: Option<char>) -> Self {
+        let cho_idx = match cho {
+            '\u{1140}' | '\u{317F}' | '\u{112B}' | '\u{3178}' | '\u{114C}' | '\u{3181}'
+            | '\u{1159}' | '\u{3186}' => 11, // ㅿ, ㅸ, ㆁ, ㆆ -> ㅇ(11)
+            '\u{1121}' | '\u{1132}' => 8, // ㅽ -> ㅃ(8)
+            '\u{112D}' => 1,              // ㅺ -> ㄲ(1)
+            '\u{112F}' => 4,              // ㅼ -> ㄸ(4)
+            '\u{1136}' => 13,             // ㅾ -> ㅉ(13)
+            c => (c as u32).saturating_sub(0x1100),
+        };
+
+        let jung_idx = match jung {
+            '\u{119E}' => 0, // ㆍ    (아래아)    -> ㅏ(0)
+            '\u{11A2}' => 2, // ᆢ     (쌍아래아)  -> ㅑ(2)
+            c => (c as u32).saturating_sub(0x1161),
+        };
+
+        let jong_idx = match jong {
+            Some('\u{11F9}') | Some('\u{1159}') => 0, // ㆆ(여린히읗)   -> 탈락(0)
+            Some('\u{11EB}') => 19,                   // ㅿ(반치음)     -> ㅅ(19)
+            Some('\u{11F0}') => 21,                   // ㆁ(옛이응)     -> ㅇ(21)
+            Some(c) => (c as u32).saturating_sub(0x11A7),
+            None => 0,
+        };
+
+        Self {
+            cho: cho_idx.min(18),
+            jung: jung_idx.min(20),
+            jong: jong_idx.min(27),
+        }
+    }
+}
+
+impl HangulChar {
     pub fn sori_link(&mut self, other: &mut Self) {
         if self.jong != 0 && other.cho == 11 {
             other.cho = jong_to_cho(self.jong);
