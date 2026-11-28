@@ -11,6 +11,8 @@ use crate::{
 pub enum HangulToken {
     ToneHigh,
     ToneLong,
+    WaitShort,
+    WaitLong,
     Hangul(HangulChar),
 }
 
@@ -20,7 +22,9 @@ pub fn hangul_tokenize(input: &str) -> Result<Vec<HangulToken>, String> {
 
     while let Some(ch) = chars.next() {
         match ch {
-            ' ' | '\n' | '\r' => continue,
+            '\n' | '\r' => continue,
+            ' ' => tokens.push(HangulToken::WaitShort),
+            ',' => tokens.push(HangulToken::WaitLong),
             '.' => tokens.push(HangulToken::ToneHigh),
             ':' => tokens.push(HangulToken::ToneLong),
             _ => match ch as u32 {

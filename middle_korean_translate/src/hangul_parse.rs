@@ -10,6 +10,24 @@ pub fn hangul_parse(tokens: Vec<HangulToken>) -> Result<Vec<HangulSpeekChar>, St
 
     for token in tokens {
         match token {
+            HangulToken::WaitShort => {
+                results.push(HangulSpeekChar {
+                    pitch: 1.0,
+                    rate: 1.0,
+                    tone: HangulTone::LOW,
+                    spell: ' ',
+                    speek: ' ',
+                });
+            }
+            HangulToken::WaitLong => {
+                results.push(HangulSpeekChar {
+                    pitch: 1.0,
+                    rate: 1.0,
+                    tone: HangulTone::LOW,
+                    spell: ',',
+                    speek: ',',
+                });
+            }
             HangulToken::ToneHigh => {
                 pending_tone = Some((HangulTone::HIGH, 1.05, 1.0));
             }
@@ -25,7 +43,10 @@ pub fn hangul_parse(tokens: Vec<HangulToken>) -> Result<Vec<HangulSpeekChar>, St
 
                 speek_char.spell = curr_char.to_char();
 
-                if let Some(prev_speek) = results.last_mut() {
+                if let Some(prev_speek) = results.last_mut()
+                    && prev_speek.spell != ' '
+                    && prev_speek.spell != ','
+                {
                     let mut prev_char = HangulChar::from_char(prev_speek.speek)?;
                     prev_char.sori_link(&mut curr_char)?;
                     prev_speek.speek = prev_char.to_char();
