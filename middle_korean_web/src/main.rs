@@ -1,4 +1,10 @@
-use std::{env, error::Error, fs, path::Path, process::Command};
+use std::{
+    env,
+    error::Error,
+    fs,
+    path::{Path, PathBuf},
+    process::Command,
+};
 
 fn main() -> Result<(), Box<dyn Error>> {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -7,8 +13,10 @@ fn main() -> Result<(), Box<dyn Error>> {
         .ok_or("project root not found")?;
     let pkg = root.join("middle_korean_web/www/pkg");
 
-    let wasm_pack = env::var_os("HOME")
-        .map(|home| Path::new(&home).join(".cargo/bin/wasm-pack"))
+    let wasm_pack = env::var_os("CARGO_HOME")
+        .map(PathBuf::from)
+        .or_else(|| env::home_dir().map(|home| home.join(".cargo")))
+        .map(|cargo| cargo.join("bin").join(format!("wasm-pack{}", env::consts::EXE_SUFFIX)))
         .filter(|path| path.exists())
         .unwrap_or("wasm-pack".into());
     let status = Command::new(wasm_pack)
@@ -16,7 +24,8 @@ fn main() -> Result<(), Box<dyn Error>> {
         .arg(root.join("middle_korean_wasm"))
         .args(["--target", "no-modules", "--no-typescript", "--no-pack", "--out-dir"])
         .arg(&pkg)
-        .status()?;
+        .status()
+        .map_err(|e| format!("wasm-pack not found ({e}), run `cargo install wasm-pack`"))?;
     if !status.success() {
         return Err("wasm-pack failed".into());
     }

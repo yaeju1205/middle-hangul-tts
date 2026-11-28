@@ -52,9 +52,6 @@ dependencies = [
 [[package]]
 name = "middle-korean-tts"
 version = "0.1.0"
-dependencies = [
- "middle_korean_translate",
-]
 
 [[package]]
 name = "middle_korean_translate"

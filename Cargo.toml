@@ -12,6 +12,3 @@ members = [
     "middle_korean_translate",
     "middle_korean_wasm",
 ]
-
-[dependencies]
-middle_korean_translate = { path = "middle_korean_translate" }
