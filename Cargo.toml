@@ -1,13 +1,5 @@
-[package]
-name = "middle-korean-tts"
-version = "0.1.0"
-edition = "2024"
-
-[[bin]]
-name = "mktts"
-path = "middle_korean_web/src/main.rs"
-
 [workspace]
+resolver = "3"
 members = [
     "middle_korean_translate",
     "middle_korean_wasm",
