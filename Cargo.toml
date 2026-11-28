@@ -1,0 +1,12 @@
+[package]
+name = "middle-korean-tts"
+version = "0.1.0"
+edition = "2024"
+
+[workspace]
+members = [
+    "middle_korean_translate",
+]
+
+[dependencies]
+middle_korean_translate = { path = "middle_korean_translate" }

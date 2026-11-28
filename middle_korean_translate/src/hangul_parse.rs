@@ -1,0 +1,40 @@
+use crate::{
+    hangul_char::HangulChar,
+    hangul_char_speek::{HangulSpeekChar, HangulTone},
+    hangul_tokenize::HangulToken,
+};
+
+pub fn hangul_parse(tokens: Vec<HangulToken>) -> Vec<HangulSpeekChar> {
+    let mut results = Vec::<HangulSpeekChar>::new();
+    let mut pending_tone: Option<(HangulTone, f32, f32)> = None;
+
+    for token in tokens {
+        match token {
+            HangulToken::ToneHigh => {
+                pending_tone = Some((HangulTone::HIGH, 1.35, 1.0));
+            }
+            HangulToken::ToneLong => {
+                pending_tone = Some((HangulTone::LONG, 1.25, 0.65));
+            }
+            HangulToken::Hangul(mut curr_char) => {
+                let mut speek_char = if let Some((tone, pitch, speed)) = pending_tone.take() {
+                    HangulSpeekChar::from_tone(tone, pitch, speed)
+                } else {
+                    HangulSpeekChar::default()
+                };
+
+                speek_char.spell = curr_char.to_char();
+
+                if let Some(prev_speek) = results.last_mut() {
+                    let mut prev_char = HangulChar::from(prev_speek.speek);
+                    prev_char.sori_link(&mut curr_char);
+                    prev_speek.speek = prev_char.to_char();
+                }
+
+                speek_char.speek = curr_char.to_char();
+                results.push(speek_char);
+            }
+        }
+    }
+    results
+}
