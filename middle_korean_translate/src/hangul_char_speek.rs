@@ -20,7 +20,7 @@ impl Default for HangulSpeekChar {
     fn default() -> Self {
         Self {
             tone: HangulTone::LOW,
-            pitch: 0.9,
+            pitch: 1.0,
             rate: 1.0,
             spell: '\0',
             speek: '\0',

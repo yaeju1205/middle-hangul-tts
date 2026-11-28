@@ -11,10 +11,10 @@ pub fn hangul_parse(tokens: Vec<HangulToken>) -> Result<Vec<HangulSpeekChar>, St
     for token in tokens {
         match token {
             HangulToken::ToneHigh => {
-                pending_tone = Some((HangulTone::HIGH, 1.35, 1.0));
+                pending_tone = Some((HangulTone::HIGH, 1.10, 1.0));
             }
             HangulToken::ToneLong => {
-                pending_tone = Some((HangulTone::LONG, 1.25, 0.65));
+                pending_tone = Some((HangulTone::LONG, 1.05, 0.9));
             }
             HangulToken::Hangul(mut curr_char) => {
                 let mut speek_char = if let Some((tone, pitch, speed)) = pending_tone.take() {
