@@ -28,7 +28,7 @@ jobs:
       - run: sh build.sh
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: middle_korean_web/www
+          path: middle_korean_web
 
   deploy:
     needs: build
