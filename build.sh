@@ -1,7 +1,7 @@
 #!/bin/sh
 set -e
 cd "$(dirname "$0")"
-pkg=middle_korean_web/www/pkg
+pkg=middle_korean_web/pkg
 wasm-pack build middle_korean_wasm --target no-modules --no-typescript --no-pack --out-dir "$PWD/$pkg"
 {
     cat "$pkg/middle_korean_wasm.js"
