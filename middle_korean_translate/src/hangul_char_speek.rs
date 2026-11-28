@@ -1,4 +1,5 @@
 #[derive(Debug)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize))]
 pub enum HangulTone {
     HIGH, // 높게 말하기 (.)
     LONG, // 길게 말하기 (:)
@@ -6,6 +7,7 @@ pub enum HangulTone {
 }
 
 #[derive(Debug)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize))]
 pub struct HangulSpeekChar {
     pub tone: HangulTone, // 방점 유무와 종류
     pub pitch: f32,       // 말하기 톤

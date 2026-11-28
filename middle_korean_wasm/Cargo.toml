@@ -1,0 +1,12 @@
+[package]
+name = "middle_korean_wasm"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+middle_korean_translate = { path = "../middle_korean_translate", features = ["serde"] }
+serde-wasm-bindgen = "0.6"
+wasm-bindgen = "0.2"
