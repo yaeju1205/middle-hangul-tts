@@ -1,5 +1,5 @@
-pub fn jong_to_cho(jong: u32) -> u32 {
-    match jong {
+pub fn jong_to_cho(jong: u32) -> Result<u32, String> {
+    Ok(match jong {
         1 => 0,   // 'ㄱ' -> 'ㄱ'
         2 => 1,   // 'ㄲ' -> 'ㄲ'
         4 => 2,   // 'ㄴ' -> 'ㄴ'
@@ -15,6 +15,6 @@ pub fn jong_to_cho(jong: u32) -> u32 {
         25 => 16, // 'ㅌ' -> 'ㅌ'
         26 => 17, // 'ㅍ' -> 'ㅍ'
         27 => 18, // 'ㅎ' -> 'ㅎ'
-        _ => panic!("expected 종성, found '{}'", jong),
-    }
+        _ => return Err(format!("expected 종성, found '{}'", jong)),
+    })
 }

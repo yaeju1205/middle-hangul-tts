@@ -11,7 +11,7 @@ pub enum HangulToken {
     Hangul(HangulChar),
 }
 
-pub fn hangul_tokenize(input: &str) -> Vec<HangulToken> {
+pub fn hangul_tokenize(input: &str) -> Result<Vec<HangulToken>, String> {
     let mut chars = input.chars().peekable();
     let mut tokens = Vec::<HangulToken>::new();
 
@@ -22,7 +22,7 @@ pub fn hangul_tokenize(input: &str) -> Vec<HangulToken> {
             ':' => tokens.push(HangulToken::ToneLong),
             _ => match ch as u32 {
                 HANGUL_BASE..=HANGUL_END => {
-                    tokens.push(HangulToken::Hangul(HangulChar::from(ch)));
+                    tokens.push(HangulToken::Hangul(HangulChar::from_char(ch)?));
                 }
                 HANGUL_CHOSEONG_BASE..=HANGUL_CHOSEONG_END
                 | HANGUL_COMPAT_JAMO_BASE..=HANGUL_COMPAT_JAMO_END => {
@@ -33,7 +33,10 @@ pub fn hangul_tokenize(input: &str) -> Vec<HangulToken> {
                     {
                         chars.next().unwrap()
                     } else {
-                        panic!("expected 중성, got {}", chars.peek().unwrap_or(&'\0'));
+                        return Err(format!(
+                            "expected 중성, got {}",
+                            chars.peek().unwrap_or(&'\0')
+                        ));
                     };
                     let jong = if let Some(&next_ch) = chars.peek()
                         && (HANGUL_JONGSEONG_BASE..=HANGUL_JONGSEONG_END)
@@ -44,14 +47,14 @@ pub fn hangul_tokenize(input: &str) -> Vec<HangulToken> {
                         None
                     };
 
-                    tokens.push(HangulToken::Hangul(HangulChar::from_middle(
+                    tokens.push(HangulToken::Hangul(HangulChar::from_archaic(
                         cho, jung, jong,
                     )));
                 }
-                _ => panic!("expected 중세국어 문자, got '{}'", ch),
+                _ => return Err(format!("expected 중세국어 문자, got '{}'", ch)),
             },
         }
     }
 
-    tokens
+    Ok(tokens)
 }

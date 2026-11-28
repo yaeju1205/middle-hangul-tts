@@ -76,7 +76,23 @@ impl HangulChar {
         char::from_u32(code).unwrap_or_default()
     }
 
-    pub fn from_middle(cho: char, jung: char, jong: Option<char>) -> Self {
+    pub fn from_char(ch: char) -> Result<Self, String> {
+        let code = ch as u32;
+
+        if !(HANGUL_BASE..=HANGUL_END).contains(&code) {
+            return Err(format!("expected 한글, but got '{}'", ch));
+        }
+
+        let hangul_offset = code - HANGUL_BASE;
+
+        let cho = hangul_offset / (HANGUL_JUNG_COUNT * HANGUL_JONG_COUNT);
+        let jung = (hangul_offset % (HANGUL_JUNG_COUNT * HANGUL_JONG_COUNT)) / HANGUL_JONG_COUNT;
+        let jong = hangul_offset % HANGUL_JONG_COUNT;
+
+        Ok(Self { cho, jung, jong })
+    }
+
+    pub fn from_archaic(cho: char, jung: char, jong: Option<char>) -> Self {
         let cho_idx = match cho {
             '\u{1140}' | '\u{317F}' | '\u{112B}' | '\u{3178}' | '\u{114C}' | '\u{3181}'
             | '\u{1159}' | '\u{3186}' => 11, // ㅿ, ㅸ, ㆁ, ㆆ -> ㅇ(11)
@@ -102,36 +118,20 @@ impl HangulChar {
         };
 
         Self {
-            cho: cho_idx.min(18),
-            jung: jung_idx.min(20),
-            jong: jong_idx.min(27),
+            cho: cho_idx,
+            jung: jung_idx,
+            jong: jong_idx,
         }
     }
 }
 
 impl HangulChar {
-    pub fn sori_link(&mut self, other: &mut Self) {
+    pub fn sori_link(&mut self, other: &mut Self) -> Result<(), String> {
         if self.jong != 0 && other.cho == 11 {
-            other.cho = jong_to_cho(self.jong);
+            other.cho = jong_to_cho(self.jong)?;
             self.jong = 0;
         }
-    }
-}
 
-impl From<char> for HangulChar {
-    fn from(value: char) -> Self {
-        let code = value as u32;
-
-        if !(HANGUL_BASE..=HANGUL_END).contains(&code) {
-            panic!("expected 한글, but got '{}'", value);
-        }
-
-        let hangul_offset = code - HANGUL_BASE;
-
-        let cho = hangul_offset / (HANGUL_JUNG_COUNT * HANGUL_JONG_COUNT);
-        let jung = (hangul_offset % (HANGUL_JUNG_COUNT * HANGUL_JONG_COUNT)) / HANGUL_JONG_COUNT;
-        let jong = hangul_offset % HANGUL_JONG_COUNT;
-
-        Self { cho, jung, jong }
+        Ok(())
     }
 }

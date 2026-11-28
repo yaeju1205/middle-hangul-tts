@@ -4,7 +4,7 @@ use crate::{
     hangul_tokenize::HangulToken,
 };
 
-pub fn hangul_parse(tokens: Vec<HangulToken>) -> Vec<HangulSpeekChar> {
+pub fn hangul_parse(tokens: Vec<HangulToken>) -> Result<Vec<HangulSpeekChar>, String> {
     let mut results = Vec::<HangulSpeekChar>::new();
     let mut pending_tone: Option<(HangulTone, f32, f32)> = None;
 
@@ -26,8 +26,8 @@ pub fn hangul_parse(tokens: Vec<HangulToken>) -> Vec<HangulSpeekChar> {
                 speek_char.spell = curr_char.to_char();
 
                 if let Some(prev_speek) = results.last_mut() {
-                    let mut prev_char = HangulChar::from(prev_speek.speek);
-                    prev_char.sori_link(&mut curr_char);
+                    let mut prev_char = HangulChar::from_char(prev_speek.speek)?;
+                    prev_char.sori_link(&mut curr_char)?;
                     prev_speek.speek = prev_char.to_char();
                 }
 
@@ -36,5 +36,6 @@ pub fn hangul_parse(tokens: Vec<HangulToken>) -> Vec<HangulSpeekChar> {
             }
         }
     }
-    results
+
+    Ok(results)
 }
