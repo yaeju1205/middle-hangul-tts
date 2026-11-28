@@ -11,11 +11,15 @@
     th, td { border: 1px solid #ccc; padding: 0.3rem 0.5rem; text-align: center; }
     .HIGH { background: #fde8e8; }
     .LONG { background: #e8f0fd; }
+    .playing { outline: 2px solid #333; font-weight: bold; }
+    button { font-size: 1rem; padding: 0.3rem 1rem; margin-top: 0.5rem; }
   </style>
 </head>
 <body>
   <h1>중세국어 TTS</h1>
   <textarea id="input">나랏.말:ᄊᆞ.미 듀ᇰ귁.에 달.아 ᄆᆞㅿᆞᆯ 사.ᄅᆞᆷ.이 호ᇙ 배 이.셔.도</textarea>
+  <button id="play">재생</button>
+  <button id="stop">정지</button>
   <p id="error"></p>
   <table>
     <thead><tr><th>표기</th><th>발음</th><th>tone</th><th>pitch</th><th>rate</th></tr></thead>
