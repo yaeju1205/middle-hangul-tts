@@ -1,7 +1,7 @@
 #[derive(Debug)]
 pub enum HangulTone {
-    HIGH, // 높게 말하기 (:)
-    LONG, // 길게 말하기 (.)
+    HIGH, // 높게 말하기 (.)
+    LONG, // 길게 말하기 (:)
     LOW,  // 낮게 말하기 ( )
 }
 
