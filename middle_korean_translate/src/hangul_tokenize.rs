@@ -1,7 +1,10 @@
-use crate::hangul_char::{
-    HANGUL_BASE, HANGUL_CHOSEONG_BASE, HANGUL_CHOSEONG_END, HANGUL_COMPAT_JAMO_BASE,
-    HANGUL_COMPAT_JAMO_END, HANGUL_END, HANGUL_JONGSEONG_BASE, HANGUL_JONGSEONG_END,
-    HANGUL_JUNGSEONG_BASE, HANGUL_JUNGSEONG_END, HangulChar,
+use crate::{
+    hangul_char::{
+        HANGUL_BASE, HANGUL_CHOSEONG_BASE, HANGUL_CHOSEONG_END, HANGUL_COMPAT_JAMO_BASE,
+        HANGUL_COMPAT_JAMO_END, HANGUL_END, HANGUL_JONGSEONG_BASE, HANGUL_JONGSEONG_END,
+        HANGUL_JUNGSEONG_BASE, HANGUL_JUNGSEONG_END, HangulChar,
+    },
+    hangul_common::jong_from_archaic,
 };
 
 #[derive(Debug)]
@@ -22,7 +25,15 @@ pub fn hangul_tokenize(input: &str) -> Result<Vec<HangulToken>, String> {
             ':' => tokens.push(HangulToken::ToneLong),
             _ => match ch as u32 {
                 HANGUL_BASE..=HANGUL_END => {
-                    tokens.push(HangulToken::Hangul(HangulChar::from_char(ch)?));
+                    let mut hangul = HangulChar::from_char(ch)?;
+                    if hangul.jong == 0
+                        && let Some(jong) = chars.next_if(|&c| {
+                            (HANGUL_JONGSEONG_BASE..=HANGUL_JONGSEONG_END).contains(&(c as u32))
+                        })
+                    {
+                        hangul.jong = jong_from_archaic(jong);
+                    }
+                    tokens.push(HangulToken::Hangul(hangul));
                 }
                 HANGUL_CHOSEONG_BASE..=HANGUL_CHOSEONG_END
                 | HANGUL_COMPAT_JAMO_BASE..=HANGUL_COMPAT_JAMO_END => {

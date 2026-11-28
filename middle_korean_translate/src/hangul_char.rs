@@ -5,7 +5,7 @@
 //!
 //! 이 모듈은 그러한 저장 방식의 데이터를 초성 중성 종성으로 분리합니다
 
-use crate::hangul_common::jong_to_cho;
+use crate::hangul_common::{jong_from_archaic, jong_to_cho};
 
 /// 한글을 저장하는 하나의 구조입니다
 ///
@@ -109,18 +109,10 @@ impl HangulChar {
             c => (c as u32).saturating_sub(0x1161),
         };
 
-        let jong_idx = match jong {
-            Some('\u{11F9}') | Some('\u{1159}') => 0, // ㆆ(여린히읗)   -> 탈락(0)
-            Some('\u{11EB}') => 19,                   // ㅿ(반치음)     -> ㅅ(19)
-            Some('\u{11F0}') => 21,                   // ㆁ(옛이응)     -> ㅇ(21)
-            Some(c) => (c as u32).saturating_sub(0x11A7),
-            None => 0,
-        };
-
         Self {
             cho: cho_idx,
             jung: jung_idx,
-            jong: jong_idx,
+            jong: jong_from_archaic(jong.unwrap_or_default()),
         }
     }
 }

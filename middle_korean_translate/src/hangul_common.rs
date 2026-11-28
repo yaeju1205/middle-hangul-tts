@@ -18,3 +18,13 @@ pub fn jong_to_cho(jong: u32) -> Result<u32, String> {
         _ => return Err(format!("expected 종성, found '{}'", jong)),
     })
 }
+
+pub fn jong_from_archaic(jong: char) -> u32 {
+    match jong {
+        '\u{11F9}' | '\u{1159}' => 0, // ㆆ(여린히읗)   -> 탈락(0)
+        '\u{11EB}' => 19,             // ㅿ(반치음)     -> ㅅ(19)
+        '\u{11F0}' => 21,             // ㆁ(옛이응)     -> ㅇ(21)
+        '\u{11D9}' => 8,              // ㅭ(ㄹ+ㆆ)      -> ㄹ(8)
+        c => (c as u32).saturating_sub(0x11A7),
+    }
+}
