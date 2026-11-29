@@ -6,6 +6,22 @@ pub enum HangulTone {
     LOW,  // 낮게 말하기 ( )
 }
 
+pub type HangulToneData = (f32, f32);
+
+pub const HANGUL_HIGH_TONE_DATA: HangulToneData = (1.05, 1.1);
+pub const HANGUL_LONG_TONE_DATA: HangulToneData = (1.02, 0.9);
+pub const HANGUL_LOW_TONE_DATA: HangulToneData = (1.00, 1.0);
+
+impl HangulTone {
+    pub fn as_data(&self) -> HangulToneData {
+        match self {
+            Self::HIGH => HANGUL_HIGH_TONE_DATA,
+            Self::LONG => HANGUL_LONG_TONE_DATA,
+            Self::LOW => HANGUL_LOW_TONE_DATA,
+        }
+    }
+}
+
 #[derive(Debug)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize))]
 pub struct HangulSpeekChar {
@@ -29,7 +45,9 @@ impl Default for HangulSpeekChar {
 }
 
 impl HangulSpeekChar {
-    pub fn from_tone(tone: HangulTone, pitch: f32, rate: f32) -> Self {
+    pub fn from_tone(tone: HangulTone) -> Self {
+        let (pitch, rate) = tone.as_data();
+
         Self {
             tone,
             pitch,
