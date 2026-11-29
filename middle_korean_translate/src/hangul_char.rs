@@ -80,7 +80,10 @@ impl HangulChar {
         let code = ch as u32;
 
         if !(HANGUL_BASE..=HANGUL_END).contains(&code) {
-            return Err(format!("expected 한글, but got '{}'", ch));
+            return Err(format!(
+                "현대한글 문자를 예상하였지만 다른문자 '{}' 가 입력되었습니다",
+                ch
+            ));
         }
 
         let hangul_offset = code - HANGUL_BASE;

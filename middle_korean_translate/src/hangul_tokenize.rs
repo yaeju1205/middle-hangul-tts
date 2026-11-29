@@ -49,7 +49,7 @@ pub fn hangul_tokenize(input: &str) -> Result<Vec<HangulToken>, String> {
                         chars.next().unwrap()
                     } else {
                         return Err(format!(
-                            "expected 중성, got {}",
+                            "중성을 예상하였지만 다른문자 '{}' 이 입력되었습니다",
                             chars.peek().unwrap_or(&'\0')
                         ));
                     };
@@ -66,7 +66,12 @@ pub fn hangul_tokenize(input: &str) -> Result<Vec<HangulToken>, String> {
                         cho, jung, jong,
                     )));
                 }
-                _ => return Err(format!("expected 중세국어 문자, got '{}'", ch)),
+                _ => {
+                    return Err(format!(
+                        "중세국어 문자를 예상하였지만 다른문자 '{}' 가 입력되었습니다",
+                        ch
+                    ));
+                }
             },
         }
     }

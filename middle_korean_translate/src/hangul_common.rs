@@ -15,7 +15,12 @@ pub fn jong_to_cho(jong: u32) -> Result<u32, String> {
         25 => 16, // 'ㅌ' -> 'ㅌ'
         26 => 17, // 'ㅍ' -> 'ㅍ'
         27 => 18, // 'ㅎ' -> 'ㅎ'
-        _ => return Err(format!("expected 종성, found '{}'", jong)),
+        _ => {
+            return Err(format!(
+                "종성을 예상하였지만 다른문자 '{}' 가 입력되었습니다",
+                jong
+            ));
+        }
     })
 }
 
